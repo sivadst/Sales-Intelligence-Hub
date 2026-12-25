@@ -85,6 +85,10 @@ A BEFORE INSERT trigger locks the sale and validates date and balance. AFTER INS
 
 Collection rate is 100 × received / gross. Pending percentage is 100 × pending / gross. Average transaction value is gross / number of bookings. An undefined ratio has no numeric value. Money uses MySQL DECIMAL and Python Decimal. The brief provides no net-sales, deduction or payout formula, so those values remain undefined.
 
+## Hosted demo
+
+The [Railway setup guide](docs/HOSTING.md) covers a private MySQL service and a separate fictional dataset. The cloud launcher rejects the local GUVI schema.
+
 ## Setup on Windows
 
 Use Python 3.11 and a running local MySQL Community Server 8.4 with a setup account allowed to create databases, triggers and users and issue grants. Verification used 8.4.11. From the repository in PowerShell, on a **fresh checkout** run the following.

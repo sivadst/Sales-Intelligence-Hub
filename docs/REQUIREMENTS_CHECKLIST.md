@@ -25,7 +25,8 @@ Verified on Windows with Python 3.11.9, MySQL 8.4.11, Streamlit 1.69.0 and Chrom
 
 ## Verification record
 
-- `python -m pytest -q` with SIH_TEST_MYSQL set to 1 ran 33 passing cases. Integration tests use an isolated schema and real triggers. Without the flag, seven cases are skipped.
+- `python -m pytest -q` with SIH_TEST_MYSQL set to 1 ran 40 passing cases. Integration tests use an isolated schema and real triggers. Without the flag, eight cases are skipped.
+- Hosted launch checks cover target restrictions, removal of setup secrets, the assigned port and preserving existing demo data. These local tests do not establish cloud availability.
 - Browser checks used 1440 × 900, 1366 × 768, 1024 × 768 and 390 × 844. All seven pages stayed inside the viewport. Wide tables scroll within their own container. The browser checked page width and representative screenshots were inspected visually.
 - All 20 statements and all six report types ran for both roles on both datasets. Nonempty query results were converted to CSV and Excel and workbook row counts checked. The UI run button was exercised on Q1.
 - The setup and test commands were verified in the working Python environment. Separate machines and server versions remain unverified.

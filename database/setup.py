@@ -30,11 +30,19 @@ def install():
                     cur.execute(statement)
 
 
-def grant():
-    """Create a dedicated local login. Never change another account's password."""
+def grant(*, private_network=False):
+    """Create the runtime login. Local setup never grants remote access."""
     cfg = settings()
     name = cfg["database"]
-    account = "'" + cfg["user"] + "'@'localhost'"
+    host = "localhost"
+    if private_network:
+        if (
+            not cfg["host"].endswith(".railway.internal")
+            or cfg["database"] != "sales_intelligence_hub_demo"
+        ):
+            raise ConfigurationError
+        host = "%"
+    account = "'" + cfg["user"] + "'@'" + host + "'"
     with transaction(owner=True, server=True) as cur:
         cur.execute(
             f"CREATE USER IF NOT EXISTS {account} IDENTIFIED BY %s", (cfg["password"],)
@@ -42,8 +50,8 @@ def grant():
         # Confirm the configured login before granting access to an existing account.
         with transaction(server=True) as runtime:
             runtime.execute("SELECT CURRENT_USER() AS account")
-            if runtime.fetchone()["account"] != cfg["user"] + "@localhost":
-                raise ValueError("Use a dedicated local account.")
+            if runtime.fetchone()["account"] != cfg["user"] + "@" + host:
+                raise ValueError("Use a dedicated runtime account.")
         for table, privileges in {
             "users": "SELECT (user_id,username,password,branch_id,role)",
             "branches": "SELECT",

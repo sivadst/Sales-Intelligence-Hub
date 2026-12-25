@@ -12,6 +12,7 @@ import pytest
 from dotenv import load_dotenv
 from streamlit.testing.v1 import AppTest
 
+from database import hosted
 from database.connection import ROOT, mysql, transaction
 from database.demo import sample
 from database.import_data import audit, load
@@ -78,6 +79,18 @@ def get(user, sid):
 
 def record(user, sid, amount, token=None):
     return pay(user, sid, amount, "UPI", TODAY, token or str(uuid4()))
+
+
+def test_hosted_restart_preserves_demo(accounts, monkeypatch):
+    # Exercise the real startup path against the disposable local test database.
+    monkeypatch.setattr(hosted, "DEMO_DB", os.environ["DB_NAME"])
+    monkeypatch.setenv("DEMO_SUPER_PASSWORD", secrets.token_urlsafe())
+    monkeypatch.setenv("DEMO_ADMIN_PASSWORD", secrets.token_urlsafe())
+    sid = new_sale(accounts[0], "12.50", branch=2)
+    hosted.provision()
+    hosted.check_demo()
+    assert get(accounts[0], sid)["pending_amount"] == Decimal("12.50")
+    assert authenticate("manager", accounts[2]) == accounts[1]
 
 
 def test_login_and_access(accounts):
