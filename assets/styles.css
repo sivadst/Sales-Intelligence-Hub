@@ -1,0 +1,34 @@
+.brand {display:flex;align-items:center;gap:12px;font-size:18px;letter-spacing:-.5px;font-weight:650;line-height:1.15}
+.mark {display:flex;align-items:end;justify-content:center;gap:3px;padding:9px;width:39px;height:39px;background:#344767;border-radius:8px}
+.mark i {width:5px;background:white;height:9px}
+.mark i:nth-child(2){height:15px}
+.mark i:last-child{height:21px}
+.st-key-menu .mark{background:#f7f8fa}
+.st-key-menu i{background:#344767}
+.st-key-menu button {justify-content:flex-start;min-height:41px;padding-left:14px;color:#c9cbd2}
+.st-key-menu .st-key-active button {background:#343842;color:white;border-left:3px solid #bcc9e1}
+.st-key-menu button > div {justify-content:flex-start;width:100%;text-align:left}
+.st-key-menu button:hover {background:#29292e;color:#fff}
+.st-key-menu p {font-weight:500}
+.st-key-login,.st-key-panel,[class*="st-key-chart_"] {background:white;border-radius:8px}
+.st-key-login {margin-top:8vh;padding:28px;border:1px solid #e4e7ec}
+.st-key-panel {padding:18px;border:1px solid #e4e7ec}
+.heading {padding-top:14px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:space-between}
+.heading h1 {font:600 30px/1.25 system-ui;letter-spacing:-1px;margin:0;padding:0}
+.heading span,.subtle {color:#606069;font-size:14px}
+.tiles {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tile {background:white;border:1px solid #e4e7ec;padding:16px 20px;border-radius:8px;font-variant-numeric:tabular-nums}
+.tile span {font-size:14px;color:#606069;font-weight:500}
+.tile strong {display:block;letter-spacing:-.8px;font-size:clamp(24px,2vw,30px);font-weight:600;overflow-wrap:anywhere}
+.tile .good {color:#287A55}
+.tile .due {color:#92601e}
+.ledger {overflow:auto;border-radius:8px;background:white;border:1px solid #e4e7ec;max-height:480px}
+.ledger table {width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
+.ledger th,.ledger td {text-align:left;border:none;padding:11px 14px;border-bottom:1px solid #edf0f4}
+.ledger th {position:sticky;top:0;background:#f3f4f6;font-weight:600;color:#505565}
+.ledger .number {text-align:right;font-variant-numeric:tabular-nums}
+.ledger .Open,.ledger .Close {font-weight:550;font-size:13px;padding:3px 8px;border-radius:5px;color:#885914;background:#fcf4e7}
+.ledger .Close {color:#236744;background:#edf7f1}
+@media(max-width:1150px){.tile{padding:12px}.tile strong{font-size:22px}}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.tiles{gap:8px}.tile{padding:10px}.tile strong{font-size:18px;letter-spacing:-.5px}.tile span{font-size:12px}.st-key-login{padding:16px}}

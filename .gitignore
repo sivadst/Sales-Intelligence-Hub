@@ -81,3 +81,13 @@ htmlcov/
 *.pem
 *.p12
 *.pfx
+
+# Local inputs and reconciliation
+.env.*
+!.env.example
+*.csv
+*.xlsx
+*.pdf
+private/
+.agent-cache/
+.ruff_cache/

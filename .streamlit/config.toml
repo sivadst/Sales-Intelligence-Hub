@@ -1,26 +1,38 @@
-[theme]
-primaryColor = "#3b82f6"
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f8fafc"
-textColor = "#1e293b"
-font = "sans serif"
-
 [server]
-port = 8501
-headless = false
-runOnSave = true
-maxUploadSize = 200
+address = "127.0.0.1"
+headless = true
+
+[browser]
+gatherUsageStats = false
 
 [client]
 toolbarMode = "minimal"
-showErrorDetails = false
+showErrorDetails = "none"
 
-[logger]
-level = "info"
+[theme]
+base = "light"
+backgroundColor = "#F7F8FA"
+secondaryBackgroundColor = "#FFFFFF"
+primaryColor = "#344767"
+textColor = "#18181B"
+borderColor = "#E4E7EC"
+showWidgetBorder = true
+baseRadius = "8px"
+buttonRadius = "6px"
+font = "system-ui"
+baseFontSize = 15
+headingFontSizes = ["30px","20px","18px","16px","15px","14px"]
+headingFontWeights = [600,600,600,600,600,600]
+paddingTop = "0.25rem"
+greenColor = "#287A55"
+redColor = "#B42318"
+orangeColor = "#A16B24"
+dataframeHeaderBackgroundColor = "#F3F4F6"
 
-[deprecation]
-showFileUploaderEncoding = false
-showImagecompression = false
-
-[runner]
-magicEnabled = true
+[theme.sidebar]
+backgroundColor = "#18181B"
+secondaryBackgroundColor = "#29292E"
+primaryColor = "#FFFFFF"
+textColor = "#F7F8FA"
+borderColor = "#39393F"
+paddingTop = "0.5rem"

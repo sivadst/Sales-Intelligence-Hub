@@ -1,114 +1,57 @@
--- Sales Intelligence Hub Database Schema
--- Production-Grade MySQL Database
--- ============================================
-
--- Create Database
-CREATE DATABASE IF NOT EXISTS sales_intelligence_hub;
-USE sales_intelligence_hub;
-
--- ============================================
--- TABLE: users
--- Purpose: Store user authentication and roles
--- ============================================
-CREATE TABLE IF NOT EXISTS users (
-    user_id INT AUTO_INCREMENT PRIMARY KEY,
-    username VARCHAR(50) NOT NULL UNIQUE,
-    email VARCHAR(100) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL,
-    role ENUM('Super Admin', 'Admin', 'User') NOT NULL DEFAULT 'User',
-    branch_id INT,
-    is_active BOOLEAN DEFAULT TRUE,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    last_login TIMESTAMP NULL,
-    INDEX idx_username (username),
-    INDEX idx_role (role),
-    INDEX idx_is_active (is_active)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ============================================
--- TABLE: branches
--- Purpose: Store branch information
--- ============================================
-CREATE TABLE IF NOT EXISTS branches (
+CREATE TABLE branches (
     branch_id INT AUTO_INCREMENT PRIMARY KEY,
     branch_name VARCHAR(100) NOT NULL UNIQUE,
-    branch_code VARCHAR(20) NOT NULL UNIQUE,
-    location VARCHAR(150),
-    branch_manager VARCHAR(100),
-    contact_phone VARCHAR(20),
-    email VARCHAR(100),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    INDEX idx_branch_code (branch_code),
-    INDEX idx_branch_name (branch_name)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    branch_admin_name VARCHAR(100) NOT NULL
+) ENGINE=InnoDB;
 
--- ============================================
--- TABLE: customer_sales
--- Purpose: Store sales transactions
--- ============================================
-CREATE TABLE IF NOT EXISTS customer_sales (
+CREATE TABLE users (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    branch_id INT,
+    role ENUM('Super Admin','Admin') NOT NULL,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    CONSTRAINT user_branch FOREIGN KEY (branch_id) REFERENCES branches(branch_id),
+    CONSTRAINT role_scope CHECK (
+        (role='Super Admin' AND branch_id IS NULL) OR
+        (role='Admin' AND branch_id IS NOT NULL)
+    ),
+    CONSTRAINT hashed_password CHECK (password LIKE '$argon2id$%')
+) ENGINE=InnoDB;
+
+CREATE TABLE customer_sales (
     sale_id INT AUTO_INCREMENT PRIMARY KEY,
     branch_id INT NOT NULL,
-    customer_name VARCHAR(100) NOT NULL,
-    customer_phone VARCHAR(20),
-    customer_email VARCHAR(100),
-    product_category VARCHAR(50),
-    product_description VARCHAR(255),
-    sale_amount DECIMAL(12, 2) NOT NULL,
-    sale_date DATE NOT NULL,
-    payment_status ENUM('Open', 'Partial', 'Closed') DEFAULT 'Open',
-    notes TEXT,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    
-    -- Generated columns for financial tracking
-    received_amount DECIMAL(12, 2) GENERATED ALWAYS AS (
-        COALESCE((SELECT SUM(amount) FROM payment_splits WHERE sale_id = customer_sales.sale_id), 0)
-    ) STORED,
-    pending_amount DECIMAL(12, 2) GENERATED ALWAYS AS (
-        sale_amount - COALESCE((SELECT SUM(amount) FROM payment_splits WHERE sale_id = customer_sales.sale_id), 0)
-    ) STORED,
-    
-    FOREIGN KEY (branch_id) REFERENCES branches(branch_id) ON DELETE CASCADE ON UPDATE CASCADE,
-    INDEX idx_branch_id (branch_id),
-    INDEX idx_payment_status (payment_status),
-    INDEX idx_sale_date (sale_date),
-    INDEX idx_customer_name (customer_name)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    date DATE NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    mobile_number VARCHAR(15) NOT NULL UNIQUE,
+    product_name VARCHAR(30) NOT NULL,
+    gross_sales DECIMAL(12,2) NOT NULL,
+    received_amount DECIMAL(12,2) NOT NULL DEFAULT 0,
+    pending_amount DECIMAL(12,2) GENERATED ALWAYS AS
+        (gross_sales - received_amount) STORED,
+    status ENUM('Open','Close') NOT NULL DEFAULT 'Open',
+    CONSTRAINT sale_branch FOREIGN KEY (branch_id) REFERENCES branches(branch_id),
+    CONSTRAINT valid_mobile CHECK (mobile_number REGEXP '^[6-9][0-9]{9}$'),
+    CONSTRAINT positive_gross CHECK (gross_sales > 0),
+    CONSTRAINT valid_received CHECK (received_amount BETWEEN 0 AND gross_sales),
+    CONSTRAINT valid_status CHECK (
+        (status='Close' AND received_amount=gross_sales) OR
+        (status='Open' AND received_amount<gross_sales)
+    ),
+    INDEX branch_period (branch_id, date),
+    INDEX sales_period (date)
+) ENGINE=InnoDB;
 
--- ============================================
--- TABLE: payment_splits
--- Purpose: Store split payments for sales
--- ============================================
-CREATE TABLE IF NOT EXISTS payment_splits (
+CREATE TABLE payment_splits (
     payment_id INT AUTO_INCREMENT PRIMARY KEY,
     sale_id INT NOT NULL,
-    branch_id INT NOT NULL,
-    amount DECIMAL(12, 2) NOT NULL,
-    payment_method ENUM('Cash', 'UPI', 'Card') DEFAULT 'Cash',
     payment_date DATE NOT NULL,
-    transaction_reference VARCHAR(100),
-    notes TEXT,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    
-    FOREIGN KEY (sale_id) REFERENCES customer_sales(sale_id) ON DELETE CASCADE ON UPDATE CASCADE,
-    FOREIGN KEY (branch_id) REFERENCES branches(branch_id) ON DELETE CASCADE ON UPDATE CASCADE,
-    INDEX idx_sale_id (sale_id),
-    INDEX idx_branch_id (branch_id),
-    INDEX idx_payment_date (payment_date),
-    INDEX idx_payment_method (payment_method)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ============================================
--- CONSTRAINTS
--- ============================================
-ALTER TABLE users ADD CONSTRAINT fk_users_branch FOREIGN KEY (branch_id) REFERENCES branches(branch_id) ON DELETE SET NULL;
-
--- ============================================
--- INDEXES FOR PERFORMANCE
--- ============================================
-CREATE INDEX idx_cs_branch_date ON customer_sales(branch_id, sale_date);
-CREATE INDEX idx_ps_branch_date ON payment_splits(branch_id, payment_date);
-CREATE INDEX idx_ps_sale_method ON payment_splits(sale_id, payment_method);
+    amount_paid DECIMAL(12,2) NOT NULL,
+    payment_method VARCHAR(50) NOT NULL,
+    request_id CHAR(36) UNIQUE,
+    CONSTRAINT split_sale FOREIGN KEY (sale_id) REFERENCES customer_sales(sale_id),
+    CONSTRAINT positive_split CHECK (amount_paid > 0),
+    CONSTRAINT valid_method CHECK (payment_method IN ('Cash','UPI','Card')),
+    INDEX sale_history (sale_id, payment_date)
+) ENGINE=InnoDB;
